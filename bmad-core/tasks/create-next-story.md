@@ -31,20 +31,61 @@ To identify the next logical story based on project progress and epic definition
 ### 2. Gather Story Requirements and Previous Story Context
 
 - Extract story requirements from the identified epic file
+- **CRITICAL**: Load API specification document `{specification.apiSpecificationFile}`
+- Execute `specification-traceability` task to ensure specification alignment
 - If previous story exists, review Dev Agent Record sections for:
   - Completion Notes and Debug Log References
   - Implementation deviations and technical decisions
   - Challenges encountered and lessons learned
+  - Specification compliance issues (if any)
 - Extract relevant insights that inform the current story's preparation
 
-### 3. Gather Architecture Context
+### 3. Specification Traceability (CRITICAL - Execute First)
 
-#### 3.1 Determine Architecture Reading Strategy
+#### 3.1 Load API Specification
+
+- Load API specification document (`{specification.apiSpecificationFile}`)
+- Identify which specification sections apply to this story
+- Map specification requirements to story acceptance criteria
+- Validate epic dependencies (e.g., Epic 5 for API abstraction layer)
+
+#### 3.2 Specification Reference Validation
+
+- [ ] Story explicitly references API specification document
+- [ ] Story references specific sections of the specification
+- [ ] Story explains how specification requirements apply
+- [ ] Story distinguishes between specification and architecture docs
+- [ ] Acceptance criteria include API signature validation requirements
+- [ ] Acceptance criteria include closure signature validation requirements
+- [ ] Acceptance criteria include hook/modifier API requirements (if applicable)
+
+**If specification references are missing:**
+- Add explicit references to specification sections
+- Document which specification features this story implements
+- Add specification validation to acceptance criteria
+
+#### 3.3 Epic Dependency Validation
+
+- [ ] Prerequisite epics are identified
+- [ ] Prerequisite epics are completed before dependent stories
+- [ ] Epic dependencies are validated
+- [ ] Missing epic stories are identified and tracked
+
+**If dependencies are missing:**
+- Identify prerequisite epics
+- Block story creation if dependencies are missing
+- Document dependency requirements
+
+### 4. Gather Architecture Context
+
+#### 4.1 Determine Architecture Reading Strategy
 
 - **If `architectureVersion: >= v4` and `architectureSharded: true`**: Read `{architectureShardedLocation}/index.md` then follow structured reading order below
 - **Else**: Use monolithic `architectureFile` for similar sections
 
-#### 3.2 Read Architecture Documents Based on Story Type
+**CRITICAL**: Architecture documents provide context, but API specification is the source of truth. If architecture and specification differ, prioritize specification.
+
+#### 4.2 Read Architecture Documents Based on Story Type
 
 **For ALL Stories:** tech-stack.md, unified-project-structure.md, coding-standards.md, testing-strategy.md
 
@@ -54,7 +95,7 @@ To identify the next logical story based on project progress and epic definition
 
 **For Full-Stack Stories:** Read both Backend and Frontend sections above
 
-#### 3.3 Extract Story-Specific Technical Details
+#### 4.3 Extract Story-Specific Technical Details
 
 Extract ONLY information directly relevant to implementing the current story. Do NOT invent new libraries, patterns, or standards not in the source documents.
 
@@ -69,19 +110,25 @@ Extract:
 
 ALWAYS cite source documents: `[Source: architecture/{filename}.md#{section}]`
 
-### 4. Verify Project Structure Alignment
+### 5. Verify Project Structure Alignment
 
 - Cross-reference story requirements with Project Structure Guide from `docs/architecture/unified-project-structure.md`
 - Ensure file paths, component locations, or module names align with defined structures
 - Document any structural conflicts in "Project Structure Notes" section within the story draft
 
-### 5. Populate Story Template with Full Context
+### 6. Populate Story Template with Full Context
 
 - Create new story file: `{devStoryLocation}/{epicNum}.{storyNum}.story.md` using Story Template
 - Fill in basic story information: Title, Status (Draft), Story statement, Acceptance Criteria from Epic
+- **`Specification References` section (CRITICAL - Add First):**
+  - API Specification: `{specification.apiSpecificationFile}#section-name`
+  - This story implements: [list of specification features]
+  - Specification requirements covered: [list of requirements]
+  - Traceability matrix: [map specification requirements to story ACs]
 - **`Dev Notes` section (CRITICAL):**
-  - CRITICAL: This section MUST contain ONLY information extracted from architecture documents. NEVER invent or assume technical details.
-  - Include ALL relevant technical details from Steps 2-3, organized by category:
+  - CRITICAL: This section MUST contain ONLY information extracted from architecture documents and API specification. NEVER invent or assume technical details.
+  - Include ALL relevant technical details from Steps 2-5, organized by category:
+    - **Specification Requirements**: API signatures, closure signatures, hooks, modifiers [with specification references]
     - **Previous Story Insights**: Key learnings from previous story
     - **Data Models**: Specific schemas, validation rules, relationships [with source references]
     - **API Specifications**: Endpoint details, request/response formats, auth requirements [with source references]
@@ -89,26 +136,31 @@ ALWAYS cite source documents: `[Source: architecture/{filename}.md#{section}]`
     - **File Locations**: Exact paths where new code should be created based on project structure
     - **Testing Requirements**: Specific test cases or strategies from testing-strategy.md
     - **Technical Constraints**: Version requirements, performance considerations, security rules
-  - Every technical detail MUST include its source reference: `[Source: architecture/{filename}.md#{section}]`
-  - If information for a category is not found in the architecture docs, explicitly state: "No specific guidance found in architecture docs"
+  - Every technical detail MUST include its source reference: `[Source: {specification.apiSpecificationFile}#{section}]` or `[Source: architecture/{filename}.md#{section}]`
+  - If information for a category is not found in the architecture docs or specification, explicitly state: "No specific guidance found"
 - **`Tasks / Subtasks` section:**
-  - Generate detailed, sequential list of technical tasks based ONLY on: Epic Requirements, Story AC, Reviewed Architecture Information
-  - Each task must reference relevant architecture documentation
+  - Generate detailed, sequential list of technical tasks based ONLY on: Epic Requirements, Story AC, API Specification, Reviewed Architecture Information
+  - Each task must reference relevant API specification or architecture documentation
+  - Include API signature validation tasks based on specification requirements
   - Include unit testing as explicit subtasks based on the Testing Strategy
   - Link tasks to ACs where applicable (e.g., `Task 1 (AC: 1, 3)`)
-- Add notes on project structure alignment or discrepancies found in Step 4
+- Add notes on project structure alignment or discrepancies found in Step 5
+- Add notes on specification vs architecture alignment (if they differ, prioritize specification)
 
-### 6. Story Draft Completion and Review
+### 7. Story Draft Completion and Review
 
 - Review all sections for completeness and accuracy
-- Verify all source references are included for technical details
-- Ensure tasks align with both epic requirements and architecture constraints
+- Verify all source references are included for technical details (specification and architecture)
+- Ensure tasks align with epic requirements, API specification, and architecture constraints
+- Execute `{root}/tasks/execute-checklist` `{root}/checklists/specification-traceability-checklist` to validate specification traceability
+- Execute `{root}/tasks/execute-checklist` `{root}/checklists/story-draft-checklist` to validate story completeness
 - Update status to "Draft" and save the story file
-- Execute `{root}/tasks/execute-checklist` `{root}/checklists/story-draft-checklist`
 - Provide summary to user including:
   - Story created: `{devStoryLocation}/{epicNum}.{storyNum}.story.md`
   - Status: Draft
-  - Key technical components included from architecture docs
-  - Any deviations or conflicts noted between epic and architecture
-  - Checklist Results
+  - Specification references included: [list of specification sections]
+  - Key technical components included from API specification and architecture docs
+  - Any deviations or conflicts noted between epic, specification, and architecture
+  - Specification traceability checklist results
+  - Story draft checklist results
   - Next steps: For Complex stories, suggest the user carefully review the story draft and also optionally have the PO run the task `{root}/tasks/validate-next-story`

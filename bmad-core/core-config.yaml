@@ -13,6 +13,9 @@ architecture:
   architectureVersion: v4
   architectureSharded: true
   architectureShardedLocation: docs/architecture
+specification:
+  specificationLocation: docs/specification
+  apiSpecificationFile: docs/specification/api.md
 customTechnicalDocuments: null
 devLoadAlwaysFiles:
   - docs/architecture/coding-standards.md

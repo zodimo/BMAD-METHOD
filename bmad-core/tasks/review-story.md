@@ -34,13 +34,25 @@ required:
 
 ### 2. Comprehensive Analysis
 
-**A. Requirements Traceability**
+**A. Specification Compliance (CRITICAL - Execute First)**
+
+- Execute `api-contract-validation` task to validate API contract compliance
+- Load API specification document (`{specification.apiSpecificationFile}`)
+- Validate API signatures match specification exactly
+- Validate closure signatures match specification
+- Validate all specified features are implemented
+- Validate specification examples compile and execute
+- Document any deviations with rationale
+- Check epic dependencies are satisfied
+
+**B. Requirements Traceability**
 
 - Map each acceptance criteria to its validating tests (document mapping with Given-When-Then, not test code)
 - Identify coverage gaps
 - Verify all requirements have corresponding test cases
+- Verify acceptance criteria include specification validation requirements
 
-**B. Code Quality Review**
+**C. Code Quality Review**
 
 - Architecture and design patterns
 - Refactoring opportunities (and perform them)
@@ -49,7 +61,7 @@ required:
 - Security vulnerabilities
 - Best practices adherence
 
-**C. Test Architecture Assessment**
+**D. Test Architecture Assessment**
 
 - Test coverage adequacy at appropriate levels
 - Test level appropriateness (what should be unit vs integration vs e2e)
@@ -59,27 +71,44 @@ required:
 - Edge case and error scenario coverage
 - Test execution time and reliability
 
-**D. Non-Functional Requirements (NFRs)**
+**E. Non-Functional Requirements (NFRs)**
 
 - Security: Authentication, authorization, data protection
 - Performance: Response times, resource usage
 - Reliability: Error handling, recovery mechanisms
 - Maintainability: Code clarity, documentation
 
-**E. Testability Evaluation**
+**F. Testability Evaluation**
 
 - Controllability: Can we control the inputs?
 - Observability: Can we observe the outputs?
 - Debuggability: Can we debug failures easily?
 
-**F. Technical Debt Identification**
+**G. Technical Debt Identification**
 
 - Accumulated shortcuts
 - Missing tests
 - Outdated dependencies
 - Architecture violations
+- Specification non-compliance (if not addressed above)
 
-### 3. Active Refactoring
+### 3. Specification Compliance Validation
+
+**Execute specification compliance checklist:**
+
+- Use `{root}/checklists/specification-compliance-checklist.md` to validate compliance
+- Check API signature compliance
+- Check closure signature compliance
+- Check feature coverage
+- Validate example code compiles and executes
+- Document any deviations
+
+**Gate Impact:**
+- Specification non-compliance → Gate = FAIL (unless waived)
+- Minor deviations documented → Gate = CONCERNS
+- Full compliance → Gate = PASS (if other checks pass)
+
+### 4. Active Refactoring
 
 - Refactor code where safe and appropriate
 - Run tests to ensure changes don't break functionality
@@ -87,20 +116,21 @@ required:
 - Do NOT alter story content beyond QA Results section
 - Do NOT change story Status or File List; recommend next status only
 
-### 4. Standards Compliance Check
+### 5. Standards Compliance Check
 
 - Verify adherence to `docs/coding-standards.md`
 - Check compliance with `docs/unified-project-structure.md`
 - Validate testing approach against `docs/testing-strategy.md`
 - Ensure all guidelines mentioned in the story are followed
 
-### 5. Acceptance Criteria Validation
+### 6. Acceptance Criteria Validation
 
 - Verify each AC is fully implemented
 - Check for any missing functionality
 - Validate edge cases are handled
+- Verify ACs include specification validation requirements
 
-### 6. Documentation and Comments
+### 7. Documentation and Comments
 
 - Verify code is self-documenting where possible
 - Add comments for complex logic if missing
@@ -241,21 +271,28 @@ recommendations:
 
 **Deterministic rule (apply in order):**
 
-If risk_summary exists, apply its thresholds first (≥9 → FAIL, ≥6 → CONCERNS), then NFR statuses, then top_issues severity.
+If risk_summary exists, apply its thresholds first (≥9 → FAIL, ≥6 → CONCERNS), then specification compliance, then NFR statuses, then top_issues severity.
 
-1. **Risk thresholds (if risk_summary present):**
+1. **Specification compliance (CRITICAL - Check First):**
+   - If API signature mismatches (context type, function names) → Gate = FAIL (unless waived)
+   - If missing critical features (hooks, modifiers) without documented rationale → Gate = FAIL
+   - If specification examples don't compile due to implementation issues → Gate = FAIL
+   - Else if minor deviations documented → Gate = CONCERNS
+   - Else → Continue to next checks
+
+2. **Risk thresholds (if risk_summary present):**
    - If any risk score ≥ 9 → Gate = FAIL (unless waived)
    - Else if any score ≥ 6 → Gate = CONCERNS
 
-2. **Test coverage gaps (if trace available):**
+3. **Test coverage gaps (if trace available):**
    - If any P0 test from test-design is missing → Gate = CONCERNS
    - If security/data-loss P0 test missing → Gate = FAIL
 
-3. **Issue severity:**
+4. **Issue severity:**
    - If any `top_issues.severity == high` → Gate = FAIL (unless waived)
    - Else if any `severity == medium` → Gate = CONCERNS
 
-4. **NFR statuses:**
+5. **NFR statuses:**
    - If any NFR status is FAIL → Gate = FAIL
    - Else if any NFR status is CONCERNS → Gate = CONCERNS
    - Else → Gate = PASS
@@ -304,6 +341,8 @@ Stop the review and request clarification if:
 - No tests exist when they were required
 - Code changes don't align with story requirements
 - Critical architectural issues that require discussion
+- API specification document is missing (cannot validate compliance)
+- Critical specification non-compliance that blocks gate approval
 
 ## Completion
 
